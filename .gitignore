@@ -1,0 +1,7 @@
+# Local app settings for Claude Code (not part of the site)
+.claude/
+# Editor and OS clutter
+.vscode/
+Thumbs.db
+desktop.ini
+*.log
