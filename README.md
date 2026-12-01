@@ -2,14 +2,18 @@
 
 A free, plain-language one-stop shop for service members, veterans and families leaving the military.
 
-- **Live prototype (private link):** https://claude.ai/artifact/CiGtL1G4pkkf1wdRFK7cPR
-- **Built:** Phase 1 and Phase 2, 30 Nov 2026. Phase 3 planned (see below).
+- **Live site (unlisted, hidden from search engines):** https://oaukie.github.io/next-mission/
+- **Code (public):** https://github.com/oAukie/next-mission
+- **Old private claude.ai link (being retired):** https://claude.ai/artifact/CiGtL1G4pkkf1wdRFK7cPR
+- **Built:** Phase 1 and Phase 2, 30 Nov 2026. Phase 3 Step 1 (GitHub site) done; Steps 2 and 3 planned (see below).
 
 ## What's in this folder
 
 | Folder or file | What it is |
 |---|---|
-| `next-mission/` | The current app. This is what gets published. |
+| `next-mission/` | The current app. Edit this one. |
+| `docs/` | The built website that GitHub Pages serves. Made by `dev/build-site.ps1`; don't edit by hand. |
+| `dev/build-site.ps1` | Builds `next-mission/` into `docs/`. |
 | `prototypes/phase-1/` | Frozen copy of the Phase 1 prototype (dashboard, timeline, deadlines, directory, guides). |
 | `prototypes/phase-2/` | Frozen copy of the Phase 2 prototype (adds the Tools and Library tabs). |
 | `dev/serve.ps1` | Preview the app on this computer (see below). |
@@ -48,11 +52,34 @@ Run this in PowerShell from this folder, then open http://localhost:8765/
 powershell -ExecutionPolicy Bypass -File .\dev\serve.ps1
 ```
 
+To preview the built site exactly as it will look online, build it, then open http://localhost:8766/
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\dev\serve.ps1 -Root .\docs -Port 8766 -Plain
+```
+
+## Publish a change to the live site
+
+1. Edit files in `next-mission/`.
+2. Build the site:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\dev\build-site.ps1
+   ```
+
+3. Commit and push (GitHub updates the site in about a minute):
+
+   ```powershell
+   git add -A
+   git commit -m "Describe the change"
+   git push
+   ```
+
 ## Phase 3 plan (approved 30 Nov 2026)
 
 **Goal:** go deeper on content, put the app on a GitHub site that friends and family can test, and add a live shared family plan.
 
-### Step 1: GitHub site (first, so testers can start)
+### Step 1: GitHub site (first, so testers can start). Done 30 Nov 2026
 - **You:** sign in to GitHub once from this computer (a one-time code in your browser; nobody else sees your password).
 - **Me:**
   - Create a **public** repository named `next-mission` under your account.
