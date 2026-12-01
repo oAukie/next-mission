@@ -568,7 +568,8 @@
      ===================================================================== */
   function budDefaults() {
     var va = C.S.results && C.S.results.va ? C.S.results.va.monthly : 0;
-    return { savings: 12000, finalPay: 4000, gap: 2, job: 4800, va: va, retired: 0, gibill: 0, spouse: 0, otherInc: 0,
+    var ret = C.S.results && C.S.results.retirement ? C.S.results.retirement.net : 0;
+    return { savings: 12000, finalPay: 4000, gap: 2, job: 4800, va: va, retired: ret, gibill: 0, spouse: 0, otherInc: 0,
       housing: 1800, utilities: 250, food: 700, transport: 500, health: 300, debt: 400, childcare: 0, otherCost: 300 };
   }
   var BUD_IN = [['va', 'VA disability pay'], ['retired', 'Military retired pay'], ['gibill', 'GI Bill housing allowance'], ['spouse', 'Spouse or partner take-home pay'], ['otherInc', 'Other income']];
@@ -625,6 +626,66 @@
     }
   };
 
-  window.NM_TOOLS = [vaTool, gibillTool, healthTool, statesTool, jobsTool, resumeTool, skillTool, salaryTool, budgetTool, compareTool];
+  /* =====================================================================
+     11. Retirement pay estimator (Phase 3)
+     ===================================================================== */
+  function rtDefaults() {
+    var p = C.prof();
+    return { plan: 'high3', comp: (p.component === 'guard' || p.component === 'reserve') ? 'reserve' : 'active', years: 20, points: 4500, high3: 5600, age: 60, sbp: 'full', base: 1500 };
+  }
+  var retirementTool = {
+    id: 'retirement', topic: 'money', name: 'Retirement pay estimator',
+    blurb: 'Estimate your monthly military retired pay and what the Survivor Benefit Plan costs.',
+    intro: 'Estimate your monthly retired pay under High-3 or the Blended Retirement System (BRS), including Guard and Reserve retirement points, and see what Survivor Benefit Plan coverage costs and pays.',
+    source: function () { return 'Formulas from DoD (militarypay.defense.gov) and DFAS, checked 30 Nov 2026. Retired pay rises each year with inflation. This is an estimate before taxes; DFAS (or the Coast Guard Pay and Personnel Center) sets your actual pay.'; },
+    render: function () {
+      var st = getState('retirement', rtDefaults);
+      return '<div class="tool-form">' + exampleNote(st) +
+        radios('rt-plan', 'Retirement plan', [['high3', 'High-3 (2.5% a year)'], ['brs', 'Blended Retirement System (2.0% a year)']], st.plan,
+          'You\'re under High-3 if you joined before 2018 and didn\'t opt in to BRS.') +
+        radios('rt-comp', 'Component', [['active', 'Active duty'], ['reserve', 'Guard or Reserve']], st.comp) +
+        '<div id="rt-years-wrap">' + numField('rt-years', 'Years of service', st.years, 'Count partial years too, like 22.5.') + '</div>' +
+        '<div id="rt-points-wrap">' + numField('rt-points', 'Total retirement points', st.points, 'From your points statement. Points ÷ 360 = years of service for the formula.') +
+        numField('rt-age', 'Age when retired pay starts', st.age, 'Usually 60. It can start earlier (not before 50) if you served qualifying active duty after Jan 28, 2008.') + '</div>' +
+        moneyField('rt-high3', 'Your High-3: average monthly base pay', st.high3, 'The average of your highest 36 months of base pay. Your LES and the DFAS pay tables have the numbers.') +
+        selectField('rt-sbp', 'Survivor Benefit Plan coverage for your spouse', [['full', 'Full coverage (based on full retired pay)'], ['partial', 'Partial coverage (pick a base amount)'], ['none', 'No coverage']], st.sbp,
+          'Anything less than full coverage needs your spouse\'s notarized written consent.') +
+        '<div id="rt-base-wrap">' + moneyField('rt-base', 'SBP base amount (monthly)', st.base, 'Can be as low as $300 or as high as your full retired pay.') + '</div>' +
+        '</div><aside class="tool-result" aria-live="polite" aria-label="Result"></aside>';
+    },
+    update: function (ctx, root, initial) {
+      var st = getState('retirement', rtDefaults);
+      st.plan = radioVal(root, 'rt-plan') || st.plan; st.comp = radioVal(root, 'rt-comp') || st.comp;
+      st.years = num(val(root, 'rt-years')); st.points = num(val(root, 'rt-points')); st.age = num(val(root, 'rt-age'));
+      st.high3 = num(val(root, 'rt-high3')); st.sbp = val(root, 'rt-sbp'); st.base = num(val(root, 'rt-base'));
+      if (!initial) { putState('retirement', st); hideExample(root); }
+      var reserve = st.comp === 'reserve';
+      $(root, '#rt-years-wrap').hidden = reserve;
+      $(root, '#rt-points-wrap').hidden = !reserve;
+      $(root, '#rt-base-wrap').hidden = st.sbp !== 'partial';
+      var mult = st.plan === 'brs' ? 2.0 : 2.5;
+      var years = Math.min(40, reserve ? st.points / 360 : st.years);
+      var pct = Math.round(years * mult * 100) / 100;
+      var gross = st.high3 * pct / 100;
+      var base = st.sbp === 'full' ? gross : (st.sbp === 'partial' ? Math.min(Math.max(st.base, 300), gross) : 0);
+      var cost = base * 0.065, annuity = base * 0.55, net = gross - cost;
+      var html = bigResult('Estimated retired pay', money0(gross) + '/mo', pct + '% of your High-3 (' + (Math.round(years * 100) / 100) + ' years × ' + mult + '%)') +
+        lines([['Retired pay a year', money0(gross * 12)], ['SBP cost', st.sbp === 'none' ? 'None' : money0(cost) + ' a month'],
+          ['After SBP, before taxes', money0(net) + ' a month'], ['Your spouse would receive', st.sbp === 'none' ? 'Nothing from SBP' : money0(annuity) + ' a month']]);
+      var notes = [];
+      if (reserve) notes.push('Guard and Reserve retired pay usually starts at age ' + (st.age && st.age < 60 ? st.age + ' in your case' : '60') + '. You must apply for it; it doesn\'t start on its own. Before then, it pays nothing.');
+      if (!reserve && st.years < 20) notes.push('Active-duty retired pay generally needs 20 years of service (medical retirements follow different rules).');
+      if (st.plan === 'brs') notes.push('BRS lets you take a lump sum of 25% or 50% of the value of your retired pay, in exchange for smaller monthly checks until full Social Security age. Decide at least 90 days before you retire, and get free financial counseling first.');
+      if (st.sbp !== 'none') notes.push('SBP costs 6.5% of the base amount (slightly less for small base amounts). Premiums stop after 30 years of payments and age 70. Since 2023, survivors can receive SBP and VA DIC in full.');
+      if (st.sbp === 'none' || st.sbp === 'partial') notes.push('Less than full coverage needs your spouse\'s notarized consent, and the choice is very hard to change later.');
+      notes.push('Retired pay is taxed federally. Check your state with the ' + 'State benefits finder' + '.');
+      html += '<ul class="result-notes small">' + notes.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+        '<p class="small"><a href="#tool-states">Open the state benefits finder</a> · <a href="#guide-retirement">Read the retirement guide</a></p>';
+      if (!st.example) { ctx.saveResult('retirement', { gross: Math.round(gross), net: Math.round(net), pct: pct, plan: st.plan }); html += savedNote(); }
+      $(root, '.tool-result').innerHTML = html;
+    }
+  };
+
+  window.NM_TOOLS = [vaTool, gibillTool, healthTool, statesTool, jobsTool, resumeTool, skillTool, salaryTool, budgetTool, compareTool, retirementTool];
   window.NM_TOOLS_SET_CTX = function (ctx) { C = ctx; };
 })();
