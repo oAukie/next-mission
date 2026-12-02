@@ -745,7 +745,7 @@
       '<section class="stack" aria-labelledby="me-p"><div class="section-head"><h2 id="me-p">Your answers</h2>' + (S.profile ? '<span class="btn-row"><a href="#print">Print my plan</a><a href="#start" data-action="redo-quiz">Redo the quiz</a></span>' : '') + '</div>' + rows + '</section>' +
       '<section class="stack" aria-labelledby="me-r"><h2 id="me-r">Reading settings</h2><div class="card">' + readingControlsHTML() + '</div></section>' +
       '<section class="stack" aria-labelledby="me-d"><h2 id="me-d">Your data</h2>' + storage + reset + '</section>' +
-      '<section class="stack" aria-labelledby="me-a"><h2 id="me-a">About Next Mission</h2><p>A free, one-stop guide for service members, veterans and families leaving the military. This is a prototype. Phase 2 added 10 calculators and finders in the Tools tab.</p>' +
+      '<section class="stack" aria-labelledby="me-a"><h2 id="me-a">About Next Mission</h2><p>A free, one-stop guide for service members, veterans and families leaving the military. This is a prototype, built in phases. It has 11 calculators and finders and a printable plan.</p>' +
       '<p class="muted small">Not affiliated with DoD, the VA or any branch. Information can change. Always confirm with the official source. Rules and links checked ' + CHECKED_ON + '.</p></section>';
   }
 

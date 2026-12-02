@@ -1,5 +1,6 @@
-# Local app settings for Claude Code (not part of the site)
+# Local app settings and notes for Claude Code (not part of the site; kept private)
 .claude/
+CLAUDE.md
 # Editor and OS clutter
 .vscode/
 Thumbs.db

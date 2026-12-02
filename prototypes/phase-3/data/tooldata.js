@@ -2,13 +2,14 @@
    Update these once a year. Each block says where the numbers came from and when they were checked. */
 
 /* ---------- VA disability pay (veteran alone, no dependents) ----------
-   Source: va.gov/disability/compensation-rates/veteran-rates/ , effective December 1, 2025. Checked 30 Nov 2026.
+   Source: va.gov/disability/compensation-rates/veteran-rates/ , "2027 rates", effective December 1, 2026. Checked 1 Dec 2026.
+   (A 3.6% raise over the December 1, 2025 rates, matching Social Security's cost-of-living increase.)
    VA usually posts new rates each December 1. */
 window.NM_RATES = {
   va: {
-    effective: '1 Dec 2025',
+    effective: '1 Dec 2026',
     url: 'https://www.va.gov/disability/compensation-rates/veteran-rates/',
-    alone: { 0: 0, 10: 180.42, 20: 356.66, 30: 552.47, 40: 795.84, 50: 1132.90, 60: 1435.02, 70: 1808.45, 80: 2102.15, 90: 2362.30, 100: 3938.58 }
+    alone: { 0: 0, 10: 186.92, 20: 369.50, 30: 572.36, 40: 824.49, 50: 1173.68, 60: 1486.68, 70: 1873.55, 80: 2177.83, 90: 2447.34, 100: 4080.37 }
   },
   /* ---------- Post-9/11 GI Bill ----------
      Source: va.gov/education/benefit-rates/post-9-11-gi-bill-rates/ (Aug 1, 2026 to Jul 31, 2027). Checked 30 Nov 2026. */

@@ -5,7 +5,7 @@ A free, plain-language one-stop shop for service members, veterans and families 
 - **Live site (unlisted, hidden from search engines):** https://oaukie.github.io/next-mission/
 - **Code (public):** https://github.com/oAukie/next-mission
 - **Old private claude.ai link (kept for now, no longer updated):** https://claude.ai/artifact/CiGtL1G4pkkf1wdRFK7cPR
-- **Built:** Phase 1 and Phase 2, 30 Nov 2026. Phase 3 Steps 1 (GitHub site) and 2 (content) done 1 Dec 2026; Step 3 (shared family plan) planned (see below).
+- **Built:** Phase 1 and Phase 2, 30 Nov 2026. Phase 3 Steps 1 (GitHub site) and 2 (content) done 1 Dec 2026. Step 3 (shared family plan) was built, then dropped on 1 Dec 2026 (see below).
 
 ## What's in this folder
 
@@ -16,7 +16,7 @@ A free, plain-language one-stop shop for service members, veterans and families 
 | `dev/build-site.ps1` | Builds `next-mission/` into `docs/`. |
 | `prototypes/phase-1/` | Frozen copy of the Phase 1 prototype (dashboard, timeline, deadlines, directory, guides). |
 | `prototypes/phase-2/` | Frozen copy of the Phase 2 prototype (adds the Tools and Library tabs). |
-| `prototypes/phase-3/` | Copy of Phase 3 so far (retirement estimator and guide, 230 jobs, 161 terms, printable plan). Updated when Step 3 is done. |
+| `prototypes/phase-3/` | Frozen copy of Phase 3 (retirement estimator and guide, 230 jobs, 161 terms, printable plan, VA rates from 1 Dec 2026). |
 | `dev/serve.ps1` | Preview the app on this computer (see below). |
 
 ## The app's files
@@ -102,15 +102,13 @@ powershell -ExecutionPolicy Bypass -File .\dev\serve.ps1 -Root .\docs -Port 8766
 - **Jargon decoder:** from 80 to 150+ terms, including branch-specific slang.
 - **Printable checklist:** a "Print my plan" page with your profile, timeline and deadlines, formatted for paper or "Save as PDF". It works on the GitHub site, but not on the old claude.ai link.
 
-### Step 3: Live shared family plan (Supabase)
-- **You:** create a free Supabase account and project (you can sign up with GitHub). Then send me the project URL and the public "anon" key, which is designed to sit in a web page.
-- **Me:**
-  - "Share my plan" creates a private plan with a secret key. Your spouse joins from a link or code.
-  - Checked tasks, separation date and profile basics are encrypted on the phone before upload, so Supabase only stores scrambled data.
-  - Both phones stay in sync.
-  - "Stop sharing" deletes the online copy.
-  - The database gets locked down so a plan can only be read with its secret.
-  - The Me page's privacy text gets updated.
+### Step 3: Live shared family plan (Supabase). Dropped 1 Dec 2026
+- Built and tested, then dropped by the owner before it went live. The app stays device-only: nothing is sent anywhere.
+- **What it was:**
+  - A share link that let a spouse's phone follow the same checklist, with both phones able to check things off.
+  - The owner chose what family could see.
+  - Everything was encrypted on the phone before it reached Supabase.
+- **The code is saved, not published,** on the local git branch `phase-3/family-sharing` (commit a6611df) in case it's ever wanted again. That branch also has `supabase/setup.sql`, the database setup script.
 
 ### Testing
 - Friends and family test after Step 1.
@@ -130,6 +128,7 @@ powershell -ExecutionPolicy Bypass -File .\dev\serve.ps1 -Root .\docs -Port 8766
   - report-a-broken-link
   - progress backup
 - **Bigger ideas:**
+  - shared family plan (built in Phase 3, then dropped; code on branch `phase-3/family-sharing`)
   - Spanish version
   - scam warnings
   - documents-to-grab checklist
