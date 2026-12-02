@@ -369,7 +369,8 @@
   function mnm(code) { return 'https://www.mynextmove.org/vets/find/military?s=' + encodeURIComponent(code); }
   function jobCard(j) {
     var f = fieldBy[j.field];
-    return '<article class="job"><div class="job-top"><span class="chip code">' + esc(j.code) + '</span><span class="small muted">' + esc(BRANCH[j.branch]) + '</span></div>' +
+    var kind = j.kind === 'officer' ? '<span class="chip info">Officer</span>' : (j.kind === 'warrant' ? '<span class="chip info">Warrant officer</span>' : '');
+    return '<article class="job"><div class="job-top"><span class="chip code">' + esc(j.code) + '</span>' + kind + '<span class="small muted">' + esc(BRANCH[j.branch]) + '</span></div>' +
       '<h3>' + esc(j.title) + '</h3><div class="job-cols"><div><p class="small muted">Civilian jobs to look at</p><ul>' + j.civ.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' +
       (f ? '<div><p class="small muted">Certifications that often fit</p><ul>' + f.certs.slice(0, 3).map(function (c) { return '<li>' + esc(c[0]) + '</li>'; }).join('') + '</ul></div>' : '') + '</div>' +
       '<div class="dl-actions">' + ext(mnm(j.code), 'Pay and outlook on My Next Move') + (COOL[j.branch] ? ext(COOL[j.branch], BRANCH[j.branch] + ' COOL') : '') + '</div></article>';
@@ -378,7 +379,7 @@
     id: 'jobs', topic: 'career', name: 'Military-to-civilian job translator',
     blurb: 'Type your MOS, AFSC or rating and see civilian jobs and certifications.',
     intro: 'Type your job code or title. You\'ll see civilian jobs to look at, certifications that often fit, and a link to real pay data.',
-    source: function () { return 'Common jobs only. For every code, including officer designators, My Next Move for Veterans (U.S. Department of Labor) has the full list with pay and outlook.'; },
+    source: function () { return JOBS.length + ' common enlisted, officer and warrant officer jobs. For any other code, My Next Move for Veterans (U.S. Department of Labor) has the full list with pay and outlook.'; },
     render: function () {
       var st = getState('jobs', jbDefaults);
       return '<div class="tool-form">' +
@@ -394,13 +395,20 @@
       var pool = JOBS.filter(function (j) { return st.branch === 'all' || j.branch === st.branch; });
       var html;
       if (!Q) {
-        html = '<p class="small muted">Tap a job to see civilian matches, or type your own code above.</p><div class="pick-grid">' + pool.map(function (j) {
+        var all = st.branch === 'all', shown = all ? pool.filter(function (j) { return !j.kind; }).slice(0, 24) : pool;
+        html = '<p class="small muted">' + (all ? 'A few common jobs are below. Pick your branch above to see all of its jobs, including officer and warrant officer jobs, or type your code.' : 'Tap a job to see civilian matches, or type your own code above.') + '</p><div class="pick-grid">' + shown.map(function (j) {
           return '<button type="button" class="pick" data-tool-action="pick" data-code="' + esc(j.code) + '" data-branch="' + j.branch + '"><span class="chip code">' + esc(j.code) + '</span><span>' + esc(j.title) + '</span></button>';
         }).join('') + '</div>';
       } else {
-        var hits = pool.filter(function (j) { return j.code.toUpperCase() === QU; });
-        if (!hits.length) hits = pool.filter(function (j) { return j.code.toUpperCase().indexOf(QU) === 0 || j.title.toLowerCase().indexOf(QL) >= 0 || j.civ.join(' ').toLowerCase().indexOf(QL) >= 0; });
-        html = hits.length ? hits.slice(0, 8).map(jobCard).join('') : '';
+        function find(list) {
+          var h = list.filter(function (j) { return j.code.toUpperCase() === QU; });
+          if (!h.length) h = list.filter(function (j) { return j.code.toUpperCase().indexOf(QU) === 0 || j.title.toLowerCase().indexOf(QL) >= 0 || j.civ.join(' ').toLowerCase().indexOf(QL) >= 0; });
+          return h;
+        }
+        var hits = find(pool), other = false;
+        if (!hits.length && st.branch !== 'all') { hits = find(JOBS); other = hits.length > 0; }
+        html = (other ? '<p class="small muted">No match in ' + esc(BRANCH[st.branch]) + ', so here are matches from other branches.</p>' : '') +
+          (hits.length ? hits.slice(0, 8).map(jobCard).join('') : '');
         html += '<div class="empty small">' + (hits.length ? 'Want the full list with pay data? ' : 'That one isn\'t in our quick list yet. ') + ext(mnm(Q), 'Search "' + Q + '" on My Next Move') + '</div>';
       }
       $(root, '.tool-result').innerHTML = html;
@@ -669,7 +677,7 @@
       var gross = st.high3 * pct / 100;
       var base = st.sbp === 'full' ? gross : (st.sbp === 'partial' ? Math.min(Math.max(st.base, 300), gross) : 0);
       var cost = base * 0.065, annuity = base * 0.55, net = gross - cost;
-      var html = bigResult('Estimated retired pay', money0(gross) + '/mo', pct + '% of your High-3 (' + (Math.round(years * 100) / 100) + ' years × ' + mult + '%)') +
+      var html = bigResult('Estimated retired pay', money0(gross) + '/mo', pct + '% of your High-3 (' + (Math.round(years * 100) / 100) + ' years × ' + mult.toFixed(1) + '%)') +
         lines([['Retired pay a year', money0(gross * 12)], ['SBP cost', st.sbp === 'none' ? 'None' : money0(cost) + ' a month'],
           ['After SBP, before taxes', money0(net) + ' a month'], ['Your spouse would receive', st.sbp === 'none' ? 'Nothing from SBP' : money0(annuity) + ' a month']]);
       var notes = [];

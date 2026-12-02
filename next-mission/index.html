@@ -567,6 +567,34 @@ table.data tr.is-sel > * { background: var(--gold-soft); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- printable plan and guides (Phase 3) ---------- */
+.print-doc { display: grid; gap: 1.6rem; max-width: 76ch; }
+.print-doc section { display: grid; gap: .6rem; }
+.print-doc h2 { font-size: var(--step-3); }
+.print-win h3 { font-size: var(--step-2); }
+.print-tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+.print-tasks li { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); gap: .5rem; align-items: start; }
+.print-tasks .box { font-size: 1.25rem; line-height: 1.2; }
+.print-tasks li.is-done strong { text-decoration: line-through; }
+.print-help { padding: 1rem 1.1rem; border: var(--bw) solid var(--line); border-radius: var(--radius-sm); }
+@media print {
+  @page { margin: 14mm; }
+  *, *::before, *::after { color: #000 !important; background: transparent !important; box-shadow: none !important; text-shadow: none !important; }
+  body { background: #fff !important; font-size: 11pt; }
+  body::before, .topbar, .bottomnav, .skip, #toast, #sheet-root, .no-print, .listen, .back, .subtabs, .hero::after { display: none !important; }
+  .page { padding: 0 !important; max-width: none; gap: 1rem; }
+  .guide, .print-doc { max-width: none; }
+  a { text-decoration: underline; }
+  .guide a[href^="http"]::after, .print-doc a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; word-break: break-all; }
+  .term { text-decoration: none; }
+  .tldr, .need, .print-help, .official a, .table-wrap, .card { border: 1px solid #000 !important; }
+  .chip { border: 1px solid #000 !important; }
+  .steps li::before { border: 1px solid #000; }
+  h1, h2, h3 { break-after: avoid; page-break-after: avoid; }
+  li, tr, .dl, .print-tasks li, .tldr, .need { break-inside: avoid; page-break-inside: avoid; }
+  .footer-note { border-top: 1px solid #000; }
+}
 </style>
 
 <button type="button" class="skip" data-action="skip">Skip to content</button>

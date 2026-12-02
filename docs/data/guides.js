@@ -344,5 +344,45 @@ window.NM_GUIDES = [
     ],
     need: ["Nothing. Just reach out."],
     official: ["mos-home", "va-rep", "state-dva", "vet-center", "vcl"]
+  },
+  {
+    id: "retirement", topic: "money", minutes: 6, tool: "retirement",
+    title: "Military retirement: pay, SBP and your TSP",
+    tldr: [
+      "Your pension is a percentage of your High-3, the average of your highest 36 months of base pay: **2.5% per year** under High-3, **2.0% per year** under BRS.",
+      "The **Survivor Benefit Plan (SBP)** is chosen once, at retirement. It pays your spouse 55% of the amount you pick and costs 6.5% of it. Your spouse must agree in writing to anything less than full coverage.",
+      "Your TSP stays yours. Leave it, roll it over or withdraw it, but watch the taxes.",
+      "Enroll in a TRICARE retiree plan within 90 days. At 65, you need Medicare Part B to keep TRICARE (TRICARE For Life)."
+    ],
+    sections: [
+      { h: "How your pension is figured",
+        list: [
+          "**High-3:** 2.5% times your years of service times your High-3. 20 years is 50%; 30 years is 75%.",
+          "**BRS:** 2.0% per year, plus government TSP matching while you served.",
+          "**Guard and Reserve:** your retirement points ÷ 360 count as your years. Pay usually starts at 60, or earlier (not before 50) if you served qualifying active duty after Jan 28, 2008. You must apply for it.",
+          "Retired pay rises each year with inflation and is taxed federally. State taxes vary."
+        ] },
+      { h: "BRS lump sum",
+        p: ["Under BRS you can take 25% or 50% of the value of your retired pay as a lump sum, in exchange for smaller monthly checks until full Social Security age. The lump sum is worth much less than the payments you give up. Decide at least 90 days before you retire, after free financial counseling."] },
+      { h: "The Survivor Benefit Plan",
+        steps: [
+          "Talk it through with your spouse well before your retirement paperwork is due.",
+          "Pick the coverage: spouse, spouse and children, or children only, and a base amount from $300 up to your full retired pay.",
+          "Know the numbers: SBP costs 6.5% of the base amount and pays 55% of it to your survivor. Premiums stop after 30 years of payments and age 70.",
+          "Your spouse signs a notarized consent for anything less than full coverage.",
+          "Guard and Reserve: choose your Reserve Component SBP option within 90 days of getting your 20-year letter."
+        ] },
+      { h: "Your retiree checklist",
+        list: [
+          "Retiree ID cards for you and your family (book at an ID card office).",
+          "Enroll in TRICARE Prime or Select within 90 days of retiring.",
+          "Buy dental and vision through FEDVIP soon after you retire.",
+          "Check your first retired pay statement on myPay (Coast Guard retirees use the Coast Guard Pay and Personnel Center).",
+          "Update your TSP address and beneficiaries.",
+          "Before 65: sign up for Medicare Part B so TRICARE For Life keeps covering you."
+        ] }
+    ],
+    need: ["Your years of service or points statement", "Your base pay history (LES)", "Your spouse, for the SBP decision", "Your TSP account info"],
+    official: ["mp-retire", "mp-reserve-retire", "dfas-sbp", "tricare-retire", "tfl", "tsp"]
   }
 ];

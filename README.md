@@ -4,8 +4,8 @@ A free, plain-language one-stop shop for service members, veterans and families 
 
 - **Live site (unlisted, hidden from search engines):** https://oaukie.github.io/next-mission/
 - **Code (public):** https://github.com/oAukie/next-mission
-- **Old private claude.ai link (being retired):** https://claude.ai/artifact/CiGtL1G4pkkf1wdRFK7cPR
-- **Built:** Phase 1 and Phase 2, 30 Nov 2026. Phase 3 Step 1 (GitHub site) done; Steps 2 and 3 planned (see below).
+- **Old private claude.ai link (kept for now, no longer updated):** https://claude.ai/artifact/CiGtL1G4pkkf1wdRFK7cPR
+- **Built:** Phase 1 and Phase 2, 30 Nov 2026. Phase 3 Steps 1 (GitHub site) and 2 (content) done 1 Dec 2026; Step 3 (shared family plan) planned (see below).
 
 ## What's in this folder
 
@@ -16,6 +16,7 @@ A free, plain-language one-stop shop for service members, veterans and families 
 | `dev/build-site.ps1` | Builds `next-mission/` into `docs/`. |
 | `prototypes/phase-1/` | Frozen copy of the Phase 1 prototype (dashboard, timeline, deadlines, directory, guides). |
 | `prototypes/phase-2/` | Frozen copy of the Phase 2 prototype (adds the Tools and Library tabs). |
+| `prototypes/phase-3/` | Copy of Phase 3 so far (retirement estimator and guide, 230 jobs, 161 terms, printable plan). Updated when Step 3 is done. |
 | `dev/serve.ps1` | Preview the app on this computer (see below). |
 
 ## The app's files
@@ -24,7 +25,7 @@ A free, plain-language one-stop shop for service members, veterans and families 
 |---|---|
 | `index.html` | Page layout, colors, fonts and styles |
 | `app.js` | How pages work: quiz, dashboard, timeline, reading settings, read-aloud |
-| `tools.js` | The 10 calculators and finders |
+| `tools.js` | The 11 calculators and finders |
 | `data/resources.js` | The directory of official links |
 | `data/guides.js` | The plain-English guides |
 | `data/tasks.js` | Timeline tasks and who sees them |
@@ -90,7 +91,7 @@ powershell -ExecutionPolicy Bypass -File .\dev\serve.ps1 -Root .\docs -Port 8766
 - **After you've checked the new site:** the old claude.ai link gets a short note pointing to it.
 - **From then on:** each change is edit, build, commit and push. The site updates in about a minute.
 
-### Step 2: Content
+### Step 2: Content. Done 1 Dec 2026
 - **Retirement deep dive:**
   - A new guide.
   - A retirement pay estimator. Active duty High-3 is 2.5% per year of service and BRS is 2.0% per year, times the average of your highest 36 months of base pay. Guard and Reserve years come from points ÷ 360, with pay usually starting at 60. You type in your own pay numbers.

@@ -244,6 +244,7 @@
     phone: svg('<path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'),
     chat: svg('<path d="M4 5h16v11H9l-5 4z"/>'),
     copy: svg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'),
+    print: svg('<path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/>'),
     check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
     topic: {
       benefits: svg('<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'),
@@ -552,7 +553,7 @@
       (S.profile && du == null ? '<div class="btn-row"><a class="btn btn-primary" href="#start" data-action="edit-q" data-step="4">Add your date</a></div>' : '') +
       (S.profile ? progressHTML(false) : '') +
       '<div class="toggle-row">' + (S.profile ? '<label class="switch"><input type="checkbox" id="show-all" data-action="toggle-showall"' + (S.showAll ? ' checked' : '') + '> Show tasks for everyone</label>' : '<span></span>') +
-      '<a href="#deadlines">See deadlines</a></div></header>' +
+      '<span class="btn-row"><a href="#deadlines">See deadlines</a><a href="#print">Print my plan</a></span></div></header>' +
       '<div class="stack">' + wins + '</div>' + footerHTML();
   }
 
@@ -566,7 +567,7 @@
       : 'These are the rules. Add your separation date to turn them into real dates you can put on your calendar.';
     return '<header class="stack"><p class="eyebrow">Deadlines</p><h1 tabindex="-1">Key deadlines</h1><p class="lede">' + esc(intro) + '</p>' +
       (!sep ? '<div class="btn-row"><a class="btn btn-primary" href="#start" data-action="edit-q" data-step="4">' + (S.profile ? 'Add your date' : 'Start here') + '</a></div>' : '') +
-      '</header><section class="stack" aria-label="Upcoming deadlines"><div>' + (upcoming.length ? upcoming.map(function (r) { return deadlineHTML(r, seen); }).join('') : '<div class="empty">Nothing coming up.</div>') + '</div></section>' +
+      '<p class="small"><a href="#print">Print my plan with all deadlines</a></p></header><section class="stack" aria-label="Upcoming deadlines"><div>' + (upcoming.length ? upcoming.map(function (r) { return deadlineHTML(r, seen); }).join('') : '<div class="empty">Nothing coming up.</div>') + '</div></section>' +
       (past.length ? '<section class="stack" aria-labelledby="past-h"><h2 id="past-h">Already passed</h2><div>' + past.map(function (r) { return deadlineHTML(r, seen); }).join('') + '</div></section>' : '') +
       footerHTML();
   }
@@ -660,13 +661,14 @@
     return '<a class="back" href="#guides">' + ICON.back + 'All guides</a>' +
       '<article class="guide" id="guide-body"><header class="guide-head"><div class="guide-meta">' + (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') +
       '<span class="small muted">' + g.minutes + ' min read</span></div><h1 tabindex="-1" data-say>' + esc(g.title) + '</h1></header>' + tts +
+      '<div class="btn-row no-print"><button type="button" class="btn btn-ghost" data-action="print">' + ICON.print + 'Print this guide</button></div>' +
       '<aside class="tldr" aria-labelledby="tldr-h"><div class="tldr-label" id="tldr-h" data-say>The short version</div><ul>' + tldrHTML + '</ul></aside>' +
       '<div class="prose">' + sections + '</div>' +
       '<section class="need" aria-labelledby="need-h"><h2 id="need-h" style="font-size:var(--step-2)" data-say>What you\'ll need</h2><ul>' +
       g.need.map(function (x) { return '<li data-say>' + rich(x, seen) + '</li>'; }).join('') + '</ul></section>' +
-      (g.tool && toolById[g.tool] ? '<a class="guide-card" href="#tool-' + g.tool + '"><span class="eyebrow">Try the tool</span><h3>' + esc(toolById[g.tool].name) + '</h3><p>' + esc(toolById[g.tool].blurb) + '</p></a>' : '') +
+      (g.tool && toolById[g.tool] ? '<a class="guide-card no-print" href="#tool-' + g.tool + '"><span class="eyebrow">Try the tool</span><h3>' + esc(toolById[g.tool].name) + '</h3><p>' + esc(toolById[g.tool].blurb) + '</p></a>' : '') +
       (official ? '<section class="stack" aria-labelledby="off-h"><h2 id="off-h" style="font-size:var(--step-2)">Official pages</h2><div class="official">' + official + '</div></section>' : '') +
-      '<a class="guide-card" href="#guide-' + nextG.id + '"><span class="eyebrow">Next guide</span><h3>' + esc(nextG.title) + '</h3></a>' +
+      '<a class="guide-card no-print" href="#guide-' + nextG.id + '"><span class="eyebrow">Next guide</span><h3>' + esc(nextG.title) + '</h3></a>' +
       '</article>' + footerHTML();
   }
 
@@ -740,7 +742,7 @@
         '<div class="btn-row"><button type="button" class="btn btn-danger" data-action="reset-confirm">Yes, erase everything</button><button type="button" class="btn btn-ghost" data-action="reset-cancel">Keep my data</button></div></div>'
       : '<div class="btn-row"><button type="button" class="btn btn-ghost" data-action="reset-ask">Erase my data</button></div>';
     return '<header class="stack"><p class="eyebrow">Me</p><h1 tabindex="-1">Your plan and settings</h1></header>' +
-      '<section class="stack" aria-labelledby="me-p"><div class="section-head"><h2 id="me-p">Your answers</h2>' + (S.profile ? '<a href="#start" data-action="redo-quiz">Redo the quiz</a>' : '') + '</div>' + rows + '</section>' +
+      '<section class="stack" aria-labelledby="me-p"><div class="section-head"><h2 id="me-p">Your answers</h2>' + (S.profile ? '<span class="btn-row"><a href="#print">Print my plan</a><a href="#start" data-action="redo-quiz">Redo the quiz</a></span>' : '') + '</div>' + rows + '</section>' +
       '<section class="stack" aria-labelledby="me-r"><h2 id="me-r">Reading settings</h2><div class="card">' + readingControlsHTML() + '</div></section>' +
       '<section class="stack" aria-labelledby="me-d"><h2 id="me-d">Your data</h2>' + storage + reset + '</section>' +
       '<section class="stack" aria-labelledby="me-a"><h2 id="me-a">About Next Mission</h2><p>A free, one-stop guide for service members, veterans and families leaving the military. This is a prototype. Phase 2 added 10 calculators and finders in the Tools tab.</p>' +
@@ -777,6 +779,51 @@
       items.map(function (r) { return resourceHTML(r, false); }).join('') + '</div></section>' + footerHTML();
   }
 
+  /* ---------- printable plan (Phase 3) ---------- */
+  function viewPrint() {
+    var p = prof(), sep = sepDate();
+    var about = S.profile ? [
+      ['Who', LABELS.role[p.role]], ['Branch', LABELS.branch[p.branch]], ['Component', LABELS.component[p.component]],
+      ['How leaving', LABELS.sepType[p.sepType]], ['Separation date', sep ? fmt(sep) : 'Not set yet'], ['State', stateName[p.state]]
+    ].filter(function (x) { return x[1]; }) : [];
+    var dls = computeDeadlines();
+    var dlRows = dls.map(function (r) {
+      var d = r.d, when = r.date ? (d.kind === 'window' ? fmt(r.date) + ' to ' + fmt(r.end) : fmt(r.date)) : relText(d);
+      return '<tr><td class="num">' + esc(when) + '</td><td>' + esc(d.title) + '</td><td>' + esc(r.status || '') + '</td></tr>';
+    }).join('');
+    var mine = myTasks();
+    var winHTML = WINS.map(function (w) {
+      var list = mine.filter(function (t) { return t.win === w.id; });
+      if (!list.length) return '';
+      var dates = windowDates(w, sep);
+      return '<section class="print-win"><h3>' + esc(w.label) + (dates ? ' <span class="muted small">(' + fmt(dates.start) + ' to ' + fmt(dates.end) + ')</span>' : '') + '</h3><ul class="print-tasks">' +
+        list.map(function (t) {
+          var done = !!S.done[t.id];
+          return '<li' + (done ? ' class="is-done"' : '') + '><span class="box" aria-hidden="true">' + (done ? '&#9745;' : '&#9744;') + '</span><span><strong>' + esc(t.title) + '</strong>' +
+            (done ? ' <span class="small muted">(done)</span>' : '') + '<br><span class="small muted">' + esc(t.why) + '</span></span></li>';
+        }).join('') + '</ul></section>';
+    }).join('');
+    var r = S.results || {}, nums = [];
+    if (r.va) nums.push(['VA disability pay', r.va.rating + '%, ' + money(r.va.monthly) + ' a month']);
+    if (r.retirement) nums.push(['Retired pay estimate', money0(r.retirement.gross) + ' a month before taxes']);
+    if (r.salary) nums.push(['Salary to break even', money0(r.salary.needed) + ' a year']);
+    if (r.budget) nums.push(['Cash runway', r.budget.covered ? 'Covered' : plural(r.budget.months, 'month')]);
+    var pr = progress();
+    function dl(rows) { return '<dl class="result-lines">' + rows.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>'; }
+    return '<div class="no-print stack"><a class="back" href="#timeline">' + ICON.back + 'Back to your timeline</a>' +
+      '<div class="btn-row"><button type="button" class="btn btn-primary" data-action="print">' + ICON.print + 'Print or save as PDF</button></div>' +
+      '<p class="small muted">Your browser\'s print window opens. Choose a printer, or pick "Save as PDF" to keep a copy.</p></div>' +
+      '<article class="print-doc"><header class="stack"><p class="eyebrow">Next Mission</p><h1 tabindex="-1">My transition plan</h1>' +
+      '<p class="muted small">Printed ' + fmt(today()) + (S.profile ? '. ' + pr.done + ' of ' + pr.total + ' tasks done.' : '') + '</p></header>' +
+      (!S.profile ? '<p class="notice no-print">You haven\'t built your plan yet, so this shows every task. <a href="#start">Take the 2-minute quiz</a> for a plan that fits you.</p>' : '') +
+      (about.length ? '<section><h2>About me</h2>' + dl(about) + '</section>' : '') +
+      '<section><h2>Key deadlines</h2>' + (dls.length ? '<div class="table-wrap"><table class="data"><thead><tr><th scope="col">When</th><th scope="col">Deadline</th><th scope="col">Status</th></tr></thead><tbody>' + dlRows + '</tbody></table></div>' : '<p>No deadlines for your answers.</p>') + '</section>' +
+      (nums.length ? '<section><h2>My numbers</h2>' + dl(nums) + '</section>' : '') +
+      '<section><h2>My checklist</h2>' + winHTML + '</section>' +
+      '<section class="print-help"><h2>Need to talk now?</h2><p><strong>Veterans Crisis Line:</strong> dial 988, then press 1. Text 838255. Chat at VeteransCrisisLine.net. Free and confidential, 24/7, for veterans, service members and families.</p></section>' +
+      '<p class="small muted">Not affiliated with DoD, the VA or any military branch. Confirm details with the official source. Rules checked ' + CHECKED_ON + '.</p></article>';
+  }
+
   function viewNotFound() {
     return '<header class="stack"><h1 tabindex="-1">That page moved</h1><p class="lede">Try the home screen or the resource directory.</p><div class="btn-row"><a class="btn btn-primary" href="#home">Go home</a><a class="btn btn-ghost" href="#resources">Resources</a></div></header>';
   }
@@ -799,7 +846,7 @@
     return '<a class="guide-card" href="#tool-' + t.id + '"><div class="guide-meta"><span class="chip">' + esc(g ? g[1] : 'Tool') + '</span>' + saved + '</div><h3>' + esc(t.name) + '</h3><p>' + esc(t.blurb) + '</p></a>';
   }
   function viewTools() {
-    return '<header class="stack"><p class="eyebrow">Tools</p><h1 tabindex="-1">Run the numbers</h1><p class="lede">Ten calculators and finders for pay, benefits, school, jobs and where to live. What you type stays on this device.</p></header>' +
+    return '<header class="stack"><p class="eyebrow">Tools</p><h1 tabindex="-1">Run the numbers</h1><p class="lede">Eleven calculators and finders for pay, retirement, benefits, school, jobs and where to live. What you type stays on this device.</p></header>' +
       TOOL_GROUPS.map(function (g) {
         var list = TOOLS.filter(function (t) { return t.topic === g[0]; });
         return list.length ? '<section class="stack" aria-labelledby="tg-' + g[0] + '"><h2 id="tg-' + g[0] + '">' + esc(g[1]) + '</h2><div class="guide-list">' + list.map(toolCardHTML).join('') + '</div></section>' : '';
@@ -815,6 +862,7 @@
     if (r.va) cards.push(['va', 'VA disability pay', r.va.rating + '%', r.va.monthly ? money(r.va.monthly) + ' a month' : 'No monthly payment at 0%']);
     if (r.salary) cards.push(['salary', 'Salary you need', money0(r.salary.needed), 'a year to break even']);
     if (r.budget) cards.push(['budget', 'Cash runway', r.budget.covered ? 'Covered' : (r.budget.months < 1 ? 'Under 1 month' : plural(r.budget.months, 'month')), r.budget.covered ? 'Your cash covers the gap' : 'before your savings run out']);
+    if (r.retirement) cards.push(['retirement', 'Retired pay', money0(r.retirement.gross) + '/mo', r.retirement.pct + '% of your High-3, before taxes']);
     var body;
     if (cards.length) {
       body = cards.map(function (c) { return '<a class="num-card" href="#tool-' + c[0] + '"><span class="num-label">' + esc(c[1]) + '</span><span class="num-big num">' + esc(c[2]) + '</span><span class="small muted">' + esc(c[3]) + '</span></a>'; }).join('');
@@ -851,6 +899,7 @@
     else if (h.indexOf('tool-') === 0 && toolById[h.slice(5)]) { html = viewTool(toolById[h.slice(5)]); nav = 'tools'; }
     else if (h === 'me') html = viewMe();
     else if (h === 'help') { html = viewHelp(); nav = ''; }
+    else if (h === 'print') { html = viewPrint(); nav = ''; }
     else if (h.indexOf('guide-') === 0 && guideById[h.slice(6)]) { html = viewGuide(guideById[h.slice(6)]); nav = 'library'; }
     else if (h.indexOf('topic-') === 0 && topicById[h.slice(6)]) { html = viewTopic(topicById[h.slice(6)]); nav = 'library'; }
     else { html = viewNotFound(); nav = ''; }
@@ -1012,6 +1061,7 @@
         resetAsk = false; applyPrefs(); toast('Your data was erased from this device.'); location.hash = 'home'; render(true); break;
       case 'tts-toggle': if (ttsState === 'playing') ttsPause(); else ttsPlay(); break;
       case 'tts-stop': ttsStop(); break;
+      case 'print': ttsStop(); try { window.print(); } catch (err) { toast('Printing isn\'t available here.'); } break;
       case 'tts-rate':
         ttsRate = +el.getAttribute('data-rate');
         $$('[data-action="tts-rate"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === el)); });
